@@ -202,8 +202,8 @@ def main():
 
     if args.backup:
         debug_print(f"Using backup file: {args.backup}")
-        stopevents: list = get_backups(args.backup)
-        if not stopevents:
+        stop_events: list = get_backups(args.backup)
+        if not stop_events:
             debug_print("Failed to load backup file.")
             return
         publish_stop_events(stop_events, publisher, topic_path)
