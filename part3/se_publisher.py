@@ -2,6 +2,7 @@ import sys
 import time
 import requests
 import json
+import argparse
 import pandas as pd
 import re
 from bs4 import BeautifulSoup
@@ -163,6 +164,17 @@ def publish_sentinel(publisher: PublisherClient, topic_path):
     except Exception as ex:
         debug_print(f"Failed to send sentinel message: {ex}")
 
+# -- Get Backups -----------------------------------------------
+def get_backups(filepath: str) -> list[dict] | None:
+    stopevents = []
+    try:
+        with open(filepath, "r") as file:
+            for line in file:
+                stopevents.append(json.loads(line))
+    except:
+        return None
+
+    return stopevents
 
 # -- Main ------------------------------------------------------
 def main():
@@ -170,6 +182,10 @@ def main():
     stats.start            = time.time()
     stats.data_received_ct = 0
     stats.received_ct      = 0
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-b", "--backup")
+    args = parser.parse_args()
 
     # Get vehicle IDs
     vehicle_ids = pd.read_csv(IDS_FILE, header=None)[0].tolist()
@@ -184,14 +200,22 @@ def main():
     )
     topic_path = publisher.topic_path(PROJECT_ID, TOPIC_ID)
 
-    # Get stop event data for each vehicle ID
-    for id in vehicle_ids:
-        stop_events: list = get_stop_events(id)
+    if args.backup:
+        debug_print(f"Using backup file: {args.backup}")
+        stopevents: list = get_backups(args.backup)
+        if not stopevents:
+            debug_print("Failed to load backup file.")
+            return
+        publish_stop_events(stop_events, publisher, topic_path)
+    else:
+        # Get stop event data for each vehicle ID
+        for id in vehicle_ids:
+            stop_events: list = get_stop_events(id)
 
-        if stop_events:
-            stats.data_received_ct += 1
-            stats.received_ct += len(stop_events)
-            publish_stop_events(stop_events, publisher, topic_path)
+            if stop_events:
+                stats.data_received_ct += 1
+                stats.received_ct += len(stop_events)
+                publish_stop_events(stop_events, publisher, topic_path)
 
     debug_print("Finished publishing. Waiting to send sentinel...")
     time.sleep(10)
