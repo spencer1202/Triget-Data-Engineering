@@ -257,7 +257,7 @@ def write_invalid_records(invalid_records, run_date=None):
     if run_date is None:
         run_date = dt.date.today().isoformat()
 
-    filename = f"invalid_se_data_{run_date}.json"
+    filename = f"invalid_se_data/invalid_se_data_{run_date}.json"
 
     with open(filename, "w") as f:
         json.dump(invalid_records, f, indent=2, default=str)
