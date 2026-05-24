@@ -19,7 +19,7 @@ dotenv.load_dotenv()
 
 DB_HOST = "localhost"
 DB_PORT = 5432
-DB_NAME = "breadcrumbs"
+DB_NAME = "trimet"
 DB_USER = "admin"
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 TABLE_NAME = "stopevent"
